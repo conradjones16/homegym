@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<meta name="theme-color" content="#1d5fbf">
+<title>Home Workout</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><nav id="people" role="tablist" aria-label="Person"><button type="button" role="tab" data-who="him">Him</button><button type="button" role="tab" data-who="her">Her</button></nav></header>
+<main id="main"><noscript>This app needs JavaScript.</noscript></main>
+<div id="rest" hidden><span id="rest-time" role="timer"></span><button type="button" data-act="rest-more">+30 sec</button><button type="button" data-act="rest-skip">Skip</button></div>
+<div id="toast" role="status" hidden></div>
+<nav id="nav" aria-label="Screens"><button type="button" data-view="today">Today</button><button type="button" data-view="week">Week</button><button type="button" data-view="progress">Progress</button><button type="button" data-view="more">More</button></nav>
+<div id="sheet" class="overlay" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="panel-head"><h2 id="sheet-title"></h2><button type="button" id="sheet-close" data-act="close">Close</button></div><div id="sheet-body"></div></div></div>
+<div id="note" class="overlay" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="note-title"><h2 id="note-title">Before you start</h2><p>Ask your doctor before you start. Stop and get emergency help for chest pain, faintness or unusual shortness of breath. Do not train after drinking or when you feel unwell. Drink water.</p><button type="button" class="btn primary wide" data-act="note-ok">I understand</button></div></div>
+<script src="moves.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
