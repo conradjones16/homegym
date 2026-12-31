@@ -1,5 +1,7 @@
-/* Our own simple line drawings: a start and an end position for every move.
-   Side view unless the label says front or back. The tower is on the left and the board slopes down to the right. */
+/* Pictures of a start and an end position for every move.
+   Most moves have an illustration in img/ (made with an image generator): start on the left, end on the right.
+   A move without one uses our own simple line drawing. In the drawings:
+   side view unless the label says front or back. The tower is on the left and the board slopes down to the right. */
 'use strict';
 (function (root) {
   const n = (v) => Math.round(v * 10) / 10;
@@ -187,16 +189,42 @@
     return s;
   }
 
-  /* The two pictures of a move. Words and labels are plain HTML so they stay readable when small. */
-  function picture(id, name) {
+  /* Moves with an illustration, with its width and height. sw.js keeps the same list for offline use. */
+  const IMAGES = {
+    bird_dog: [900, 233], bridge: [900, 178], bridge_one: [900, 268], cross_row: [900, 381],
+    crunch: [900, 185], curl: [900, 381], db_calf: [900, 563], db_curl: [900, 563],
+    db_goblet: [900, 563], db_lunge: [900, 480], db_ohp: [900, 563],
+    db_press: [900, 267], db_rdl: [900, 563], db_rev_fly: [900, 563], db_row: [900, 556],
+    db_stepup: [900, 563], dead_bug: [900, 224], easy_squats: [900, 360], fly: [900, 563],
+    fly_incline: [900, 563], high_kneel_row: [900, 425], kneel_row: [900, 411], leg_curl: [900, 376],
+    oh_press: [900, 455], press_seated: [900, 410], press_wide: [900, 410], pull_crunch: [900, 368],
+    pulldown: [900, 368], pullover: [900, 368], punch: [900, 563],
+    pushup_floor: [900, 375], rev_fly: [900, 517], side_leg: [900, 152], side_step: [900, 548],
+    sit_stand: [900, 563], squat: [900, 362], squat_one: [900, 355], step_cardio: [900, 563],
+    walk: [900, 563],
+  };
+
+  /* The two pictures of a move. Words and labels are plain HTML so they stay readable when small.
+     big: show the start and the end one above the other. */
+  function picture(id, name, big) {
     const d = F[id];
     if (!d) return '';
+    const view = d.view ? '<p class="view">' + d.view + '</p>' : '';
+    const label = (i) => (i ? 'End' : 'Start') + ': ' + d.caps[i];
+    const size = IMAGES[id];
+    if (size) {
+      const alt = name.replace(/"/g, '') + '. ';
+      const img = (text) => '<img src="img/' + id + '.webp" width="' + size[0] + '" height="' + size[1] + '" alt="' + text + '" decoding="async">';
+      /* the illustration has its own camera angle, so the note about the drawing's view is left out */
+      if (big) return '<div class="figs">' + [0, 1].map((i) => '<figure class="art"><div class="half' + (i ? ' end' : '') + '">' + img(alt + label(i)) + '</div><figcaption>' + label(i) + '</figcaption></figure>').join('') + '</div>';
+      return '<figure class="art whole">' + img(alt + label(0) + '. ' + label(1)) + '<figcaption><span>' + label(0) + '</span><span>' + label(1) + '</span></figcaption></figure>';
+    }
     return '<div class="figs">' + ['a', 'b'].map((w, i) => {
-      const t = (i ? 'End' : 'Start') + ': ' + d.caps[i];
+      const t = label(i);
       return '<figure><svg class="fig" viewBox="0 0 200 130" role="img" aria-label="' + name.replace(/"/g, '') + '. ' + t + '">' + frame(id, w) + '</svg><figcaption>' + t + '</figcaption></figure>';
-    }).join('') + '</div>' + (d.view ? '<p class="view">' + d.view + '</p>' : '');
+    }).join('') + '</div>' + view;
   }
 
   root.HG = root.HG || {};
-  Object.assign(root.HG, { FIGURES: F, picture });
+  Object.assign(root.HG, { FIGURES: F, IMAGES, picture });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -94,6 +94,15 @@ body.resting #toast{bottom:calc(140px + env(safe-area-inset-bottom))}
 .figs figcaption{font-size:.8rem;color:var(--soft);line-height:1.2;padding:2px 2px 4px;text-align:center}
 .view{font-size:.8rem;color:var(--soft);text-align:center;margin:2px 0}
 .big .figs{grid-template-columns:1fr;margin-top:8px}.big figcaption{font-size:1rem}
+/* illustrations have a white background in both light and dark mode */
+.figs figure.art,figure.art.whole{background:#fff;color:#444}
+figure.art.whole{margin:0;border:1px solid var(--line);border-radius:10px;padding:2px}
+figure.art img{display:block;width:100%;height:auto}
+figure.art figcaption{color:#444}
+figure.art.whole figcaption{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.8rem;line-height:1.2;padding:2px 2px 4px;text-align:center}
+.art .half{overflow:hidden;border-radius:8px}
+.art .half img{width:200%;max-width:none}
+.art .half.end img{margin-left:-100%}
 svg.fig{width:100%;height:auto;display:block;touch-action:auto}
 .fig polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .fig .eq{stroke:var(--soft);stroke-width:3;opacity:.75}

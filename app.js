@@ -425,7 +425,7 @@
 
   function howSheet(ei) {
     const m = HG.MOVES[session().entries[ei].move];
-    openSheet(m.name, '<div class="big">' + HG.picture(m.id, m.name) + '</div>' + videoLink(m) + (m.video ? '<p class="hint">Total Gym video. Needs internet. It may show a different model.</p>' : '') + '<p>' + esc(m.how) + '</p>' + (m.kind === 'tg' ? '<p class="hint">' + esc(ADDED) + '</p>' : '') + (m.need ? '<p class="hint">Uses the ' + esc(m.need) + '. No ' + esc(m.need) + '? Tap Swap.</p>' : '') + '<p class="hint">Stop if it hurts.</p>');
+    openSheet(m.name, '<div class="big">' + HG.picture(m.id, m.name, true) + '</div>' + videoLink(m) + (m.video ? '<p class="hint">Total Gym video. Needs internet. It may show a different model.</p>' : '') + '<p>' + esc(m.how) + '</p>' + (m.kind === 'tg' ? '<p class="hint">' + esc(ADDED) + '</p>' : '') + (m.need ? '<p class="hint">Uses the ' + esc(m.need) + '. No ' + esc(m.need) + '? Tap Swap.</p>' : '') + '<p class="hint">Stop if it hurts.</p>');
   }
   function swapSheet(ei) {
     const e = session().entries[ei];
