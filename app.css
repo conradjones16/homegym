@@ -87,3 +87,32 @@ body.resting #toast{bottom:calc(140px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){button:active,.btn:active{transform:none}}
 @media (max-width:370px){.set{grid-template-columns:14px minmax(0,1fr) 48px;gap:5px}.check{width:48px}.cells{gap:4px}.steps{flex-direction:column}.card{padding:10px}}
 .panel .lab input{display:block;margin-top:4px}
+/* pictures */
+.pic{display:block;width:100%;border:0;background:transparent;padding:0;margin-top:6px}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.figs figure{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:2px;min-width:0}
+.figs figcaption{font-size:.8rem;color:var(--soft);line-height:1.2;padding:2px 2px 4px;text-align:center}
+.view{font-size:.8rem;color:var(--soft);text-align:center;margin:2px 0}
+.big .figs{grid-template-columns:1fr;margin-top:8px}.big figcaption{font-size:1rem}
+svg.fig{width:100%;height:auto;display:block;touch-action:auto}
+.fig polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .eq{stroke:var(--soft);stroke-width:3;opacity:.75}
+.fig .floor{stroke:var(--line);stroke-width:3}
+.fig .board{stroke:var(--soft);stroke-width:7}
+.fig .boardfill{fill:var(--line)}
+.fig .plate{stroke:var(--soft);stroke-width:6}
+.fig .pad,.fig .pulley{fill:var(--soft)}
+.fig .cable{stroke:var(--ink);stroke-width:1.2;opacity:.6}
+.fig .body{stroke:var(--ink);stroke-width:6.5}
+.fig .far{stroke:var(--ink);stroke-width:5;opacity:.38}
+.fig .arm{stroke:var(--accent);stroke-width:5.5}
+.fig .head{fill:var(--ink)}
+.fig .hand{fill:var(--accent)}
+.fig .bell{stroke:var(--accent);stroke-width:3}
+.fig .bellend{fill:var(--accent)}
+a.btn{text-decoration:none}
+a.btn.video{color:var(--accent);font-weight:700}
+/* The "Her" tab: warm pink. */
+:root[data-person=her]{--bg:#fdf0f4;--card:#fffafb;--ink:#2b1620;--soft:#6e4a5a;--line:#efcbd9;--accent:#b0265f;--on:#fff;--warnbg:#fff0dc;--series:#c2376e;--field:#fff}
+@media (prefers-color-scheme:dark){:root[data-person=her]:not([data-theme=light]){--bg:#1d1116;--card:#2c1b23;--ink:#fdeef4;--soft:#dcbac8;--line:#553845;--accent:#ff9dc4;--on:#3d0a22;--warnbg:#3d2a14;--series:#e0679a;--field:#1d1116}}
+:root[data-person=her][data-theme=dark]{--bg:#1d1116;--card:#2c1b23;--ink:#fdeef4;--soft:#dcbac8;--line:#553845;--accent:#ff9dc4;--on:#3d0a22;--warnbg:#3d2a14;--series:#e0679a;--field:#1d1116}

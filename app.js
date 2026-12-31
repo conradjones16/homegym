@@ -124,6 +124,10 @@
     return lines.length > 1 && lines.every((l) => l === lines[0]) ? lines.length + ' sets of ' + lines[0] : lines.join('<br>');
   }
 
+  function videoLink(m) {
+    return m.video ? '<a class="btn wide video" href="' + esc(m.video) + '" target="_blank" rel="noopener noreferrer">▶ Watch video</a>' : '';
+  }
+
   function setRow(e, ei, s, si, isNext) {
     const move = HG.MOVES[e.move];
     const at = 'data-e="' + ei + '" data-s="' + si + '"';
@@ -149,11 +153,12 @@
     const move = HG.MOVES[e.move];
     const last = HG.lastEntry(me(), e.move);
     const next = e.sets.findIndex((s) => !s.done);
-    const tip = viewSession || session().week === 1 ? '' : HG.suggestion(me(), e.move, e.hi);
+    const tip = viewSession || session().week === 1 ? '' : HG.suggestion(me(), e.move, e.hi, data.maxLevel);
     const tags = (move.role === 'cardio' ? '' : '') + (move.need ? '<span class="tag">Uses ' + esc(move.need) + '</span>' : '') + (move.kind === 'tg' ? '<span class="tag">Total Gym</span>' : '');
     return '<section class="card move" data-move="' + e.move + '" id="m' + ei + '"><h3>' + esc(move.name) + '</h3><p class="sub">' + esc(target(e)) + ' ' + tags + '</p>' +
       (last && !viewSession ? '<p class="last">Last time: ' + lastText(move, last.sets) + '</p>' : '') +
       (tip ? '<p class="tip">' + esc(tip) + '</p>' : '') +
+      '<button type="button" class="pic" data-act="how" data-e="' + ei + '" aria-label="How to: ' + esc(move.name) + '">' + HG.picture(e.move, move.name) + '</button>' + videoLink(move) +
       '<div class="sets">' + e.sets.map((s, si) => setRow(e, ei, s, si, si === next)).join('') + '</div>' +
       '<div class="row"><button type="button" class="btn" data-act="how" data-e="' + ei + '">How to</button>' +
       (viewSession ? '' : '<button type="button" class="btn" data-act="swap" data-e="' + ei + '">Swap</button>') +
@@ -312,7 +317,10 @@
   ['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, () => { scrubbing = false; }));
 
   /* ---------- more ---------- */
-  const LEVELS = 'The level numbers are on the tower (the Summit uses 1 to 8). A higher level is steeper and harder. By the maker’s chart, level 1 is about 10% of your body weight and level 8 about 48%. Moves with the cables use about half of that.';
+  function levelText() {
+    const base = 'The level numbers are on the tower. A higher level is steeper and harder. Moves with the cables use about half the resistance.';
+    return base + (data.maxLevel === 8 ? ' On the maker’s 8-level chart, level 1 is about 10% of your body weight and level 8 about 48%.' : ' The maker has a resistance chart for each level count on its site.');
+  }
   const ADDED = 'Added weight goes only on the maker’s weight bar or holder (the Summit weight bar is sold separately). Never put loose dumbbells or plates on the board. Load both sides the same and use clips. Count your own weight plus the added weight: check your manual for the weight limit.';
 
   function moreScreen() {
@@ -322,7 +330,7 @@
       '<label class="btn wide filebtn">Restore from a backup<input id="restore" type="file" accept=".json,application/json"></label><p id="backup-msg" class="hint" role="status"></p></section>' +
       '<section class="card"><h2>Add to home screen</h2><p>' + INSTALL + '</p></section>' +
       '<section class="card"><h2>Look</h2><div class="seg">' + ['auto', 'light', 'dark'].map((t) => '<button type="button" data-act="theme" data-t="' + t + '" aria-pressed="' + (data.theme === t) + '">' + { auto: 'Phone setting', light: 'Light', dark: 'Dark' }[t] + '</button>').join('') + '</div></section>' +
-      '<section class="card"><h2>Total Gym levels and weight</h2><p>' + LEVELS + '</p><p>' + ADDED + '</p><p>Build up in this order: more reps, then a higher level, then a little added weight.</p><p>Read your Total Gym manual. Lock every pin before you get on. Take off attachments you are not using.</p></section>' +
+      '<section class="card"><h2>Total Gym levels and weight</h2><p>' + levelText() + '</p><label class="lab" for="maxlevel">Highest level on your tower</label><select id="maxlevel">' + [6, 7, 8, 9, 10, 11, 12].map((n) => '<option' + (n === data.maxLevel ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><p>' + ADDED + '</p><p>Build up in this order: more reps, then a higher level, then a little added weight.</p><p>Read your Total Gym manual. Lock every pin before you get on. Take off attachments you are not using.</p></section>' +
       '<section class="card"><h2>Safety</h2><p>' + NOTE + '</p><p>Moderate effort. Stop with 2 or 3 reps left. No maximum lifts. Keep breathing. Use the talk test.</p></section>';
   }
 
@@ -351,7 +359,9 @@
     const msg = $('#backup-msg');
     try {
       if (file.size > 5e6) throw new Error('The file is too big.');
-      pendingRestore = HG.validate(JSON.parse(await file.text()));
+      const raw = JSON.parse(await file.text());
+      pendingRestore = HG.validate(raw);
+      if (raw.maxLevel === undefined) pendingRestore.maxLevel = data.maxLevel; /* old backups have no setting */
     } catch (e) {
       pendingRestore = null;
       msg.textContent = 'That file was not restored. It is not a good backup from this app. Your data did not change.';
@@ -367,6 +377,8 @@
   /* ---------- render ---------- */
   function render() {
     document.documentElement.dataset.theme = data.theme;
+    document.documentElement.dataset.person = who();
+    $('meta[name="theme-color"]').content = who() === 'her' ? '#b0265f' : '#1d5fbf';
     $$('#people button').forEach((b) => { b.textContent = label(b.dataset.who); b.setAttribute('aria-selected', String(b.dataset.who === who())); });
     $$('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'));
     const y = window.scrollY;
@@ -386,7 +398,7 @@
     let problem = '';
     if (!(Number(set.v[count]) > 0)) problem = 'Type the ' + (count === 'sec' ? 'seconds' : 'reps') + ' first.';
     else if (move.kind === 'db' && set.v.weight === '') problem = 'Type the weight first. Type 0 for no weight.';
-    else if (move.kind === 'tg' && set.v.level === '') problem = 'Type the level first (1 to 8).';
+    else if (move.kind === 'tg' && set.v.level === '') problem = 'Type the level first (1 to 12).';
     if (problem) {
       const btn = $('[data-act="done"][data-e="' + ei + '"][data-s="' + si + '"]');
       if (btn) { const p = $('.err', btn.parentNode); p.textContent = problem; p.hidden = false; }
@@ -404,7 +416,7 @@
 
   function howSheet(ei) {
     const m = HG.MOVES[session().entries[ei].move];
-    openSheet(m.name, '<p>' + esc(m.how) + '</p>' + (m.kind === 'tg' ? '<p class="hint">' + esc(ADDED) + '</p><p class="hint">Your flip chart or video shows the body position.</p>' : '') + (m.need ? '<p class="hint">Uses the ' + esc(m.need) + '. No ' + esc(m.need) + '? Tap Swap.</p>' : '') + '<p class="hint">Stop if it hurts.</p>');
+    openSheet(m.name, '<div class="big">' + HG.picture(m.id, m.name) + '</div>' + videoLink(m) + (m.video ? '<p class="hint">Total Gym video. Needs internet. It may show a different model.</p>' : '') + '<p>' + esc(m.how) + '</p>' + (m.kind === 'tg' ? '<p class="hint">' + esc(ADDED) + '</p>' : '') + (m.need ? '<p class="hint">Uses the ' + esc(m.need) + '. No ' + esc(m.need) + '? Tap Swap.</p>' : '') + '<p class="hint">Stop if it hurts.</p>');
   }
   function swapSheet(ei) {
     const e = session().entries[ei];
@@ -567,6 +579,7 @@
   });
   document.addEventListener('focusin', (ev) => { if (ev.target.matches('input[inputmode]')) setTimeout(() => ev.target.select && ev.target.select(), 0); });
   document.addEventListener('change', (ev) => {
+    if (ev.target.id === 'maxlevel') { data.maxLevel = +ev.target.value; save(); render(); toast('Highest level: ' + data.maxLevel + ' ✓'); }
     if (ev.target.id === 'pick') { chart.move = ev.target.value; chart.metric = ''; render(); }
     if (ev.target.id === 'restore' && ev.target.files[0]) { readRestore(ev.target.files[0]); ev.target.value = ''; }
   });

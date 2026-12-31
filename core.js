@@ -6,11 +6,11 @@
   const PEOPLE = ['him', 'her'];
   const WEEKS = 6;
   const MAX_SETS = 10;
-  const LIMITS = { level: [1, 8], added: [0, 200], weight: [0, 35], reps: [0, 200], sec: [0, 3600] };
+  const LIMITS = { level: [1, 12], added: [0, 200], weight: [0, 35], reps: [0, 200], sec: [0, 3600] };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const blankPerson = () => ({ name: '', base: 0, sessions: [], active: null });
-  const blank = () => ({ app: 'home-workout', version: 1, seenNote: false, seenInstall: false, theme: 'auto', tab: 'him', people: { him: blankPerson(), her: blankPerson() } });
+  const blank = () => ({ app: 'home-workout', version: 1, seenNote: false, seenInstall: false, theme: 'auto', tab: 'him', maxLevel: 8, people: { him: blankPerson(), her: blankPerson() } });
 
   function fields(move) {
     const count = move.unit === 'sec' ? 'sec' : 'reps';
@@ -125,7 +125,8 @@
   }
 
   /* Next step: more reps, then a higher level, then a little added weight. */
-  function suggestion(person, moveId, hi) {
+  function suggestion(person, moveId, hi, maxLevel) {
+    const top = maxLevel || 8;
     const move = HG.MOVES[moveId];
     const last = lastEntry(person, moveId);
     if (!last || move.nosuggest || move.unit === 'sec' || move.kind === 'cardio') return '';
@@ -133,8 +134,8 @@
     if (reps < hi) return 'Next step: add 1 or 2 reps (up to ' + hi + ').';
     if (move.kind === 'tg') {
       const level = Math.max(...last.sets.map((v) => Number(v.level) || 1));
-      if (level < 8) return 'All reps done. If it felt easy, try level ' + (level + 1) + ' with fewer reps.';
-      return 'All reps at level 8. If easy, add a small weight (about 5 lb).';
+      if (level < top) return 'All reps done. If it felt easy, try level ' + (level + 1) + ' with fewer reps.';
+      return 'All reps at level ' + level + '. If easy, add a small weight (about 5 lb).';
     }
     if (move.kind === 'db') {
       const w = Math.max(...last.sets.map((v) => Number(v.weight) || 0));
@@ -213,6 +214,7 @@
     out.seenInstall = data.seenInstall === true;
     out.theme = ['auto', 'light', 'dark'].includes(data.theme) ? data.theme : 'auto';
     out.tab = data.tab === 'her' ? 'her' : 'him';
+    out.maxLevel = data.maxLevel === undefined ? 8 : num(data.maxLevel, 6, 12, 'top level'); /* older data has no setting */
     for (const who of PEOPLE) {
       const p = data.people[who];
       if (!isObj(p)) fail('A person is missing.');

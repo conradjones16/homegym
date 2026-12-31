@@ -11,27 +11,27 @@
   const BOARD = 'Unhook the arm cable from under the board. Put the squat stand on. ';
 
   /* Total Gym moves (sources are listed with the project, names follow Total Gym). */
-  add('press_wide', 'Chest Press Wide Grip', 'tg', CABLE + 'Lie on the glideboard. Hold the handles with a wide grip. Press away from your chest. Do not lock your elbows. Come back slowly.', { swap: ['db_press', 'pushup_floor'], level: 2 });
-  add('press_seated', 'Seated Chest Press', 'tg', CABLE + 'Sit on the glideboard. Press both handles forward from your chest. Come back slowly. See your flip chart for the sitting position.', { swap: ['db_press', 'press_wide'], level: 2 });
-  add('fly', 'Chest Flys', 'tg', CABLE + 'Lie on the glideboard with arms above your chest. Open your arms in a wide arc. Keep the same small elbow bend. Bring them back together.', { swap: ['db_fly', 'press_wide'], level: 2 });
-  add('fly_incline', 'Incline Chest Fly', 'tg', CABLE + 'Lie on the glideboard. Sweep your arms together on an upward path. Your hands meet over your collarbones.', { swap: ['db_fly', 'fly'], level: 2 });
-  add('hug', 'Hug A Tree', 'tg', CABLE + 'Sit on the glideboard. Bring your arms together in a wide arc, as if you hug a big tree. Keep soft elbows.', { swap: ['db_fly', 'fly'], level: 2 });
+  add('press_wide', 'Chest Press Wide Grip', 'tg', CABLE + 'Sit on the glideboard with your back to the tower, knees bent. Hold the handles with a wide grip. Press forward, away from your chest. Do not lock your elbows. Come back slowly.', { swap: ['db_press', 'pushup_floor'], level: 2 });
+  add('press_seated', 'Seated Chest Press', 'tg', CABLE + 'Sit on the glideboard with your back to the tower, knees bent. Press both handles forward from your chest. Come back slowly.', { swap: ['db_press', 'press_wide'], level: 2 });
+  add('fly', 'Chest Flys', 'tg', CABLE + 'Sit with your back to the tower, knees bent. Hold your arms in front at chest height. Open them wide to the sides. Keep the same small elbow bend. Bring them back together.', { swap: ['db_fly', 'press_wide'], level: 2 });
+  add('fly_incline', 'Incline Chest Fly', 'tg', CABLE + 'Sit with your back to the tower, knees bent. Start with your arms wide. Sweep them up and together, to about head height. Come back slowly.', { swap: ['db_fly', 'fly'], level: 2 });
+  add('hug', 'Hug A Tree', 'tg', CABLE + 'Sit with your back to the tower, legs long on the board. Open your arms wide. Bring them together in a wide arc, as if you hug a big tree. Keep soft elbows.', { swap: ['db_fly', 'fly'], level: 2 });
   add('pushup_board', 'Incline Push Ups', 'tg', 'Put your hands on the board. Keep your body straight from head to heels. Lower your chest, then push back. Hold the board still before you start.', { swap: ['pushup_floor', 'db_press'], level: 4, nosuggest: true });
-  add('pullover', 'Pullovers', 'tg', CABLE + 'Lie on the glideboard. Sweep your arms from over your head toward your hips. Keep your arms long with a soft elbow.', { swap: ['db_row', 'pulldown'], level: 2 });
-  add('pulldown', 'Pulldowns', 'tg', CABLE + 'Sit or lie back on the glideboard. Pull the handles down from over your head toward your upper chest. Stop at your collarbones.', { swap: ['db_row', 'pullover'], level: 3 });
-  add('cross_row', 'Cross Cable Rows', 'tg', CABLE + 'Cross the cables. Each hand holds the other side handle. Pull toward your body and draw your shoulder blades together.', { swap: ['db_row', 'kneel_row'], level: 3 });
-  add('kneel_row', 'Kneeling Rows', 'tg', 'Kneel on the glideboard with a handle in each hand. Keep your body steady. Pull toward your ribs. Get on and off with care.', { swap: ['db_row', 'cross_row'], level: 2 });
-  add('high_kneel_row', 'High Kneeling Rows', 'tg', 'Kneel tall on the glideboard. Keep your hips tall. Pull the handles toward your ribs. Get on and off with care.', { swap: ['db_row', 'cross_row'], level: 2 });
-  add('rev_fly', 'Reverse Fly', 'tg', CABLE + 'Sit on the glideboard with arms straight out in front. Sweep your arms out to the sides. Keep soft elbows.', { swap: ['db_rev_fly', 'cross_row'], level: 2 });
-  add('curl', 'Seated Biceps Curl', 'tg', CABLE + 'Sit tall. Curl both handles toward your shoulders. Keep your elbows close to your sides.', { swap: ['db_curl'], level: 2 });
-  add('oh_press', 'Overhead Presses', 'tg', CABLE + 'Sit or lie back on the glideboard. Press the handles over your head. Keep your body steady. Stop just short of locked elbows.', { swap: ['db_ohp'], level: 1 });
-  add('pull_crunch', 'Pullover with Crunch', 'tg', CABLE + 'Lie on the glideboard. Sweep your arms down as you curl your shoulders up. Breathe out as you curl. See your flip chart for the start position.', { swap: ['dead_bug', 'crunch'], level: 2 });
-  add('torso_rot', 'Kneeling Torso Rotations', 'tg', 'Kneel on the glideboard and hold the cable. Keep your hips square. Turn your upper body slowly. Do the same reps on each side.', { swap: ['bird_dog', 'dead_bug'], level: 2 });
+  add('pullover', 'Pullovers', 'tg', CABLE + 'Lie on your back, head toward the tower, knees bent. Sweep your arms from over your head toward your hips. Keep your arms long with a soft elbow.', { swap: ['db_row', 'pulldown'], level: 2 });
+  add('pulldown', 'Pulldowns', 'tg', CABLE + 'Lie on your back, head toward the tower. Rest your feet up on the squat stand. Pull the handles from over your head toward your upper chest. Stop at your collarbones.', { need: 'squat stand', swap: ['db_row', 'pullover'], level: 3 });
+  add('cross_row', 'Cross Cable Rows', 'tg', CABLE + 'Sit facing the tower with a leg each side. Cross the cables: each hand holds the other side handle. Pull toward your body and draw your shoulder blades together.', { swap: ['db_row', 'kneel_row'], level: 3 });
+  add('kneel_row', 'Kneeling Rows', 'tg', 'Kneel on the glideboard facing the tower, sitting back on your heels. Hold a handle in each hand. Pull toward your ribs. Get on and off with care.', { swap: ['db_row', 'cross_row'], level: 2 });
+  add('high_kneel_row', 'High Kneeling Rows', 'tg', 'Kneel tall on the glideboard facing the tower. Keep your hips tall. Pull the handles toward your ribs. Get on and off with care.', { swap: ['db_row', 'cross_row'], level: 2 });
+  add('rev_fly', 'Reverse Fly', 'tg', 'Kneel on the glideboard facing the tower, sitting back on your heels. Start with arms straight out in front. Sweep them out to the sides. Keep soft elbows. Get on and off with care.', { swap: ['db_rev_fly', 'cross_row'], level: 2 });
+  add('curl', 'Seated Biceps Curl', 'tg', CABLE + 'Sit tall facing the tower with a leg each side. Curl the handles toward your shoulders. Keep your elbows close to your sides.', { swap: ['db_curl'], level: 2 });
+  add('oh_press', 'Overhead Presses', 'tg', CABLE + 'Sit with your back to the tower, legs long on the board. Start with your hands by your shoulders. Press up. Stop just short of locked elbows.', { swap: ['db_ohp'], level: 1 });
+  add('pull_crunch', 'Pullover with Crunch', 'tg', CABLE + 'Lie on your back, head toward the tower, knees bent. Start with arms over your head. Sweep your arms down as you curl your shoulders up. Breathe out as you curl.', { swap: ['dead_bug', 'crunch'], level: 2 });
+  add('torso_rot', 'Kneeling Torso Rotations', 'tg', 'Kneel on the glideboard, side-on to the tower. Hold one handle with both hands. Keep your hips still. Turn your upper body slowly. Do both sides.', { swap: ['bird_dog', 'dead_bug'], level: 2 });
   add('squat', 'Squats', 'tg', BOARD + 'Lie back on the glideboard with both feet on the stand. Bend your knees, then push back up. Do not lock your knees. Hands stay on the sides of the board, never under it.', { need: 'squat stand', swap: ['db_goblet', 'sit_stand'], level: 3 });
   add('squat_one', 'Single Leg Squats', 'tg', BOARD + 'Lie back on the glideboard with one foot on the stand. Bend the knee, then push back up. Do both legs. Hands stay on the sides of the board.', { need: 'squat stand', swap: ['db_lunge', 'db_stepup'], level: 2 });
   add('calf_tg', 'Calf Raises', 'tg', BOARD + 'Put the balls of your feet on the stand. Raise your heels, then lower them with control.', { need: 'squat stand', swap: ['db_calf'], level: 3 });
-  add('leg_curl', 'Leg Curls', 'tg', 'Fit the leg pulley and ankle cuff. Lie on the glideboard. Bend your knees to bring your heels toward your seat. Keep your hips still. Straighten slowly.', { need: 'leg pulley', swap: ['bridge', 'db_rdl'], level: 2 });
-  add('hip_ext', 'Hip Extensions', 'tg', 'Fit the leg pulley and ankle cuff. Get into the position on your flip chart. Move one leg back against the cable. Do not arch your lower back. Do both legs.', { need: 'leg pulley', swap: ['bridge_one', 'db_rdl'], level: 2 });
+  add('leg_curl', 'Leg Curls', 'tg', 'Unhook the arm cable. Fit the wing attachment at the tower end. Sit facing the tower, hands on the board behind you, legs long, feet on the padded bars. Bend your knees to pull the board toward the tower. Straighten slowly.', { need: 'wing attachment', swap: ['bridge', 'db_rdl'], level: 2 });
+  add('hip_ext', 'Hip Extensions', 'tg', 'Unhook the arm cable and take off the squat stand. Kneel on the glideboard facing away from the tower, hands on the floor at the low end. Push both legs back to slide the board up. Bring your knees in slowly. Do not arch your lower back.', { swap: ['bridge_one', 'db_rdl'], level: 2 });
   add('easy_squats', 'Easy Squats (steady)', 'tg', BOARD + 'Do smooth, easy squats without a stop. Keep a pace where you can still talk. Stop and rest when you want.', { unit: 'sec', need: 'squat stand', swap: ['march', 'walk'], level: 1, nosuggest: true });
 
   /* Dumbbell and body weight moves. */
@@ -97,6 +97,29 @@
       ],
     },
   };
+
+  /* Total Gym's own videos (totalgymdirect.com). Each one was opened and checked. No others are linked. */
+  const V = 'https://totalgymdirect.com/cdn/shop/videos/c/vp/';
+  const VIDEOS = {
+    press_wide: '4b26fe9b9aca4a258f248f1cc3526378/4b26fe9b9aca4a258f248f1cc3526378.HD-1080p-2.5Mbps-91954359.mp4',
+    fly: '7d41bea0a53a46119e20925f2a31d5e5/7d41bea0a53a46119e20925f2a31d5e5.HD-1080p-2.5Mbps-91954352.mp4',
+    fly_incline: 'a0308283619f414f88bc3156e1acf304/a0308283619f414f88bc3156e1acf304.HD-1080p-2.5Mbps-91954433.mp4',
+    hug: '9597f6ea88784fccab49a9a314899bef/9597f6ea88784fccab49a9a314899bef.HD-1080p-2.5Mbps-91954426.mp4',
+    pushup_board: '8d579b3e76404834934630d5dcbb5d5d/8d579b3e76404834934630d5dcbb5d5d.HD-1080p-2.5Mbps-91954436.mp4',
+    pullover: '5b601048929f4dada4e7b2917b2cddf0/5b601048929f4dada4e7b2917b2cddf0.HD-1080p-2.5Mbps-91954676.mp4',
+    pulldown: '31ee549aa45c444883d4e350a49b2177/31ee549aa45c444883d4e350a49b2177.HD-1080p-2.5Mbps-91954672.mp4',
+    cross_row: 'dcbf8da2f8c84d52a02d9c6cd348ccf7/dcbf8da2f8c84d52a02d9c6cd348ccf7.HD-1080p-2.5Mbps-91954367.mp4',
+    kneel_row: 'd8bf8c14783a4c70bd4122e6fc6b374a/d8bf8c14783a4c70bd4122e6fc6b374a.HD-1080p-2.5Mbps-91954452.mp4',
+    high_kneel_row: 'cf8ffd8caf02425aba9291f30c9e178a/cf8ffd8caf02425aba9291f30c9e178a.HD-1080p-2.5Mbps-91954419.mp4',
+    rev_fly: '4c0f8aa1bb5345c29dc5bd38cf938e25/4c0f8aa1bb5345c29dc5bd38cf938e25.HD-1080p-2.5Mbps-91954684.mp4',
+    curl: 'b19e8c47813c4c438413f0bd8c2ecf0b/b19e8c47813c4c438413f0bd8c2ecf0b.HD-1080p-2.5Mbps-92070734.mp4',
+    oh_press: 'a8df3231f3564d08abfa65dc32731db8/a8df3231f3564d08abfa65dc32731db8.HD-1080p-2.5Mbps-91954642.mp4',
+    torso_rot: 'f42ac4c35c914d72ae3625237d4786dc/f42ac4c35c914d72ae3625237d4786dc.HD-1080p-2.5Mbps-91954453.mp4',
+    calf_tg: 'b5002771c887411d896d8b5ed661d5cb/b5002771c887411d896d8b5ed661d5cb.HD-1080p-2.5Mbps-91954347.mp4',
+    leg_curl: '95780a95b6de411d93ba4bf1b932febf/95780a95b6de411d93ba4bf1b932febf.HD-1080p-2.5Mbps-91954625.mp4',
+    hip_ext: 'a98ae1d65e9d42bca9f5450b92cfa04d/a98ae1d65e9d42bca9f5450b92cfa04d.HD-1080p-2.5Mbps-91954421.mp4',
+  };
+  for (const [id, file] of Object.entries(VIDEOS)) M[id].video = V + file;
 
   root.HG = root.HG || {};
   Object.assign(root.HG, { MOVES: M, PLAN, WARM, COOL });
