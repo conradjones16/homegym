@@ -49,9 +49,14 @@
     return { week: Math.min(WEEKS, Math.floor(core / 3) + 1), core, all, complete: core >= WEEKS * 3 };
   }
 
-  function nextDay(person) {
-    return ['A', 'B', 'C'][progWeek(person).core % 3];
+  /* The core days not yet done in this program week, in order. The first one is next. */
+  function daysLeft(person) {
+    const n = progWeek(person).core % 3;
+    const did = n ? doneSessions(person).filter((s) => s.day !== 'D').slice(-n).map((s) => s.day) : [];
+    return ['A', 'B', 'C'].filter((d) => !did.includes(d));
   }
+
+  function nextDay(person) { return daysLeft(person)[0]; }
 
   function cardioScale(week) { return week === 1 ? 0.65 : week === 2 ? 0.75 : week === 3 ? 0.9 : 1; }
 
@@ -229,7 +234,7 @@
   }
 
   Object.assign(HG, {
-    KEY, PEOPLE, WEEKS, MAX_SETS, LIMITS, clone, blank, fields, clean, carry, progWeek, nextDay, planFor, minutes,
+    KEY, PEOPLE, WEEKS, MAX_SETS, LIMITS, clone, blank, fields, clean, carry, progWeek, daysLeft, nextDay, planFor, minutes,
     lastEntry, newSets, newEntry, startSession, suggestion, localDate, parseDate, weekStart, streak, doneSessions, validate,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

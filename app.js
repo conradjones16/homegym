@@ -16,6 +16,9 @@
   let running = null;    /* timed set: { who, sid, e, s, start, goal } */
   let doneAt = 0;
   let pendingRestore = null;
+  let saveFailed = false;
+  let shownDate = '';
+  let lastRedraw = null; /* where the last tap that redrew the screen was */
 
   function load() {
     let raw = null;
@@ -27,8 +30,8 @@
     }
   }
   function save() {
-    try { localStorage.setItem(HG.KEY, JSON.stringify(data)); }
-    catch (e) { toast('This phone could not save. Free some space, then save a backup.'); }
+    try { localStorage.setItem(HG.KEY, JSON.stringify(data)); saveFailed = false; }
+    catch (e) { saveFailed = true; toast(''); }
   }
   const who = () => data.tab;
   const me = () => data.people[data.tab];
@@ -38,6 +41,7 @@
   let toastTimer = 0;
   function toast(text, undo) {
     const t = $('#toast');
+    if (saveFailed) text = 'This phone could not save. Free some space, then save a backup.';
     t.innerHTML = '<span>' + esc(text) + '</span>' + (undo ? '<button type="button" data-act="undo">Undo</button>' : '');
     t.hidden = false;
     clearTimeout(toastTimer);
@@ -89,7 +93,7 @@
       if (el) el.textContent = mmss(Math.max(0, left)) + ' left';
       if (left <= 0) {
         const r = running; running = null; buzz();
-        if (me().active && me().active.id === r.sid) { viewSession = null; view = 'today'; finishSet(r.e, r.s); }
+        if (me().active && me().active.id === r.sid) { if (viewSession) closeSheet(); /* its set numbers belong to the old workout */ viewSession = null; view = 'today'; finishSet(r.e, r.s); }
       }
     }
   }
@@ -191,7 +195,7 @@
     if (standalone || data.seenInstall) return '';
     return '<section class="card warn"><h3>Add to your home screen</h3><p>' + INSTALL + '</p><button type="button" class="btn" data-act="install-ok">OK, hide this</button></section>';
   }
-  const INSTALL = 'iPhone: tap the Share button in Safari, then “Add to Home Screen”. Android: open the browser menu, then “Add to Home screen”. Do this because Safari can delete site data after 7 days without use. Save a backup now and then too.';
+  const INSTALL = 'iPhone: tap the Share button in Safari, then “Add to Home Screen”. Android: open the browser menu, then “Add to Home screen”. Do this because Safari can delete site data after 7 days without use. Save a backup now and then too. On an iPhone, add it before your first workout: the home screen icon does not see workouts saved in Safari.';
 
   function todayScreen() {
     if (me().active) return sessionScreen(me().active);
@@ -230,8 +234,9 @@
     }).join('');
     const p = HG.progWeek(me());
     const core = done.filter((s) => s.day !== 'D').length - (me().base || 0);
+    const left = HG.daysLeft(me()), inWeek = p.core % 3;
     const rows = [1, 2, 3, 4, 5, 6].map((w) => '<li class="' + (w === p.week ? 'now' : '') + '"><span>Week ' + w + (w === 1 ? ' (easy)' : '') + '</span><span>' +
-      ['A', 'B', 'C'].map((d, i) => '<i class="dot' + ((w - 1) * 3 + i < core ? ' on' : '') + '">' + ((w - 1) * 3 + i < core ? '✓' : d) + '</i>').join('') + '</span></li>').join('');
+      ['A', 'B', 'C'].map((d, i) => { const on = (w - 1) * 3 + i < core; return '<i class="dot' + (on ? ' on' : '') + '">' + (on ? '✓' : (w === p.week && i >= inWeek ? left[i - inWeek] : d)) + '</i>'; }).join('') + '</span></li>').join('');
     return '<section class="card"><h2>This week</h2><div class="week">' + cells + '</div><p>Streak: <b>' + st.weeks + (st.weeks === 1 ? ' week' : ' weeks') + '</b> with 2 or more workouts. This week: ' + st.thisWeek + ' of 3.</p>' +
       '<p class="hint">Aim for 3 days, with a rest day between. Day D is extra.</p></section>' +
       '<section class="card"><h2>6-week plan</h2><ul class="plan">' + rows + '</ul></section>' +
@@ -369,13 +374,16 @@
       return;
     }
     const n = (w) => pendingRestore.people[w].sessions.length;
-    openSheet('Restore this backup?', '<p>The backup has ' + (n('him') + n('her')) + ' finished workouts. It will replace what is on this phone.</p><button type="button" class="btn primary wide" data-act="restore-yes">Restore it</button><button type="button" class="btn wide" data-act="close">Cancel</button>');
+    const rows = HG.PEOPLE.map((w) => '<li><span>' + esc(label(w)) + '</span><span>' + data.people[w].sessions.length + ' now → ' + n(w) + ' after</span></li>').join('');
+    const open = HG.PEOPLE.some((w) => data.people[w].active) ? '<p><b>The workout that is open now will be lost.</b></p>' : '';
+    openSheet('Restore this backup?', '<p>The backup has ' + (n('him') + n('her')) + ' finished workout' + (n('him') + n('her') === 1 ? '' : 's') + '. It will replace what is on this phone, for both tabs.</p><ul class="list">' + rows + '</ul>' + open + '<button type="button" class="btn primary wide" data-act="restore-yes">Restore it</button><button type="button" class="btn wide" data-act="close">Cancel</button>');
   }
 
   const NOTE = 'Ask your doctor before you start. Stop and get emergency help for chest pain, faintness or unusual shortness of breath. Do not train after drinking or when you feel unwell. Drink water.';
 
   /* ---------- render ---------- */
   function render() {
+    shownDate = HG.localDate(new Date());
     document.documentElement.dataset.theme = data.theme;
     document.documentElement.dataset.person = who();
     $('meta[name="theme-color"]').content = who() === 'her' ? '#b0265f' : '#1d5fbf';
@@ -406,6 +414,7 @@
     }
     if (move.kind === 'tg' && set.v.added === '') set.v.added = 0;
     remember();
+    if (s === me().active && !s.entries.some((x) => x.sets.some((y) => y.done))) s.date = HG.localDate(new Date()); /* started one day, trained another */
     set.done = true;
     if (running && running.e === ei && running.s === si) running = null;
     doneAt = Date.now();
@@ -421,12 +430,17 @@
   function swapSheet(ei) {
     const e = session().entries[ei];
     const m = HG.MOVES[e.move];
-    openSheet('Swap ' + m.name, m.swap.map((id) => { const x = HG.MOVES[id]; return '<button type="button" class="btn wide split" data-act="swap-to" data-e="' + ei + '" data-id="' + id + '"><span>' + esc(x.name) + '</span><small>' + (x.need ? 'uses ' + esc(x.need) : 'no attachment') + '</small></button>'; }).join(''));
+    const s = session();
+    /* a planned move that was swapped out for this one is always offered again */
+    const back = HG.PLAN[who()].days.find((d) => d.id === s.day).moves.map((x) => x[0])
+      .filter((id) => !m.swap.includes(id) && HG.MOVES[id].swap.includes(e.move) && !s.entries.some((x) => x.move === id));
+    openSheet('Swap ' + m.name, back.concat(m.swap).map((id) => { const x = HG.MOVES[id]; return '<button type="button" class="btn wide split" data-act="swap-to" data-e="' + ei + '" data-id="' + id + '"><span>' + esc(x.name) + '</span><small>' + (back.includes(id) ? 'your plan · ' : '') + (x.need ? 'uses ' + esc(x.need) : 'no attachment') + '</small></button>'; }).join(''));
   }
   function swapTo(ei, id) {
     const s = session();
     const e = s.entries[ei];
     const m = HG.MOVES[id];
+    if (s.entries.length >= 40 && e.sets.some((x) => x.done)) return toast('Too many swaps in one workout. Finish this one first.'); /* 40 is the most a saved workout holds */
     remember();
     const open = e.sets.filter((x) => !x.done).length;
     const done = e.sets.filter((x) => x.done);
@@ -443,7 +457,7 @@
     const m = HG.MOVES[e.move];
     const v = e.sets[si].v;
     openSheet(m.name + ' · set ' + (si + 1), HG.fields(m).map((f) => '<label class="lab">' + FIELD[f] + '<input type="text" inputmode="decimal" class="edit" data-f="' + f + '" value="' + esc(v[f]) + '"></label>').join('') +
-      '<button type="button" class="btn primary wide" data-act="edit-save" data-e="' + ei + '" data-s="' + si + '">Save</button>' +
+      '<button type="button" class="btn primary wide" data-act="edit-save" data-e="' + ei + '" data-s="' + si + '">Save</button><p class="err" role="alert" hidden></p>' +
       '<button type="button" class="btn wide" data-act="edit-undone" data-e="' + ei + '" data-s="' + si + '">Mark as not done</button>' +
       '<button type="button" class="btn danger wide" data-act="edit-remove" data-e="' + ei + '" data-s="' + si + '">Remove set</button>');
   }
@@ -462,6 +476,17 @@
     'edit-save'(b) {
       const e = session().entries[+b.dataset.e];
       const set = e.sets[+b.dataset.s];
+      const counted = (f) => f === 'reps' || f === 'sec';
+      const bad = $$('#sheet .edit').find((i) => {
+        const v = HG.clean(i.dataset.f, i.value);
+        return i.value.trim() !== '' && (v === '' || (counted(i.dataset.f) && set.done && !(v > 0)));
+      });
+      if (bad) {
+        const p = $('#sheet .err');
+        p.textContent = FIELD[bad.dataset.f] + (counted(bad.dataset.f) ? ': type a number above 0. To drop the set, tap Remove set.' : ': type a number.');
+        p.hidden = false;
+        return;
+      }
       remember();
       $$('#sheet .edit').forEach((i) => {
         const f = i.dataset.f, v = HG.clean(f, i.value);
@@ -509,7 +534,7 @@
       const done = s.entries.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0);
       if (!done) return toast('No sets are done yet. Tap ✓ on a set first.');
       const left = s.entries.reduce((n, e) => n + e.sets.filter((x) => !x.done).length, 0);
-      openSheet('Finish workout?', '<p>' + done + ' sets done' + (left ? ', ' + left + ' not done' : '') + '.</p><button type="button" class="btn primary wide" data-act="finish-yes">Yes, finish</button><button type="button" class="btn wide" data-act="close">Keep going</button>');
+      openSheet('Finish workout?', '<p>' + done + (done === 1 ? ' set done' : ' sets done') +(left ? ', ' + left + ' not done' : '') + '.</p><button type="button" class="btn primary wide" data-act="finish-yes">Yes, finish</button><button type="button" class="btn wide" data-act="close">Keep going</button>');
     },
     'finish-yes'() {
       remember();
@@ -520,7 +545,7 @@
     discard() { openSheet('Throw away this workout?', '<p>The sets in this workout will not be saved.</p><button type="button" class="btn danger wide" data-act="discard-yes">Throw it away</button><button type="button" class="btn wide" data-act="close">Keep it</button>'); },
     'discard-yes'() { remember(); me().active = null; running = null; stopRest(); save(); closeSheet(); go('today'); toast('Workout thrown away.', true); },
     delete() { openSheet('Delete this workout?', '<p>It leaves your history and charts.</p><button type="button" class="btn danger wide" data-act="delete-yes">Delete</button><button type="button" class="btn wide" data-act="close">Keep it</button>'); },
-    'delete-yes'() { remember(); me().sessions = me().sessions.filter((s) => s.id !== viewSession); save(); closeSheet(); go('week'); toast('Workout deleted.', true); },
+    'delete-yes'() { remember(); const at = HG.doneSessions(me()).filter((s) => s.day !== 'D').findIndex((s) => s.id === viewSession); if (at >= 0 && at < (me().base || 0)) me().base--; /* it was before "start again" */ me().sessions = me().sessions.filter((s) => s.id !== viewSession); save(); closeSheet(); go('week'); toast('Workout deleted.', true); },
     open(b) { viewSession = b.dataset.id; view = 'week'; stopRest(); render(); window.scrollTo(0, 0); },
     back() { go('week'); },
     restart() { remember(); me().base = HG.progWeek(me()).all; save(); render(); toast('Back to week 1.', true); },
@@ -553,10 +578,20 @@
     });
   }
 
+  /* These redraw the screen, so the second tap of a double tap would hit a different button. */
+  const MOVES_SCREEN = ['done', 'start', 'finish-yes', 'discard-yes', 'delete-yes', 'swap-to', 'edit-save', 'edit-undone', 'edit-remove'];
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-act], [data-view], [data-who]');
     if (!b) return;
-    if (b.dataset.act) { if (actions[b.dataset.act]) actions[b.dataset.act](b); return; }
+    const last = lastRedraw;
+    if (last && Date.now() - last.t < 400 && Math.abs(window.scrollY - last.sy) < 5 && Math.hypot(ev.clientX - last.x, ev.clientY - last.y) < 30) return;
+    lastRedraw = null; /* only the very next tap can be the second half of a double tap */
+    if (b.dataset.act) {
+      const before = $('#main').firstElementChild;
+      if (actions[b.dataset.act]) actions[b.dataset.act](b);
+      if (MOVES_SCREEN.includes(b.dataset.act) && $('#main').firstElementChild !== before && (ev.clientX || ev.clientY)) lastRedraw = { t: Date.now(), x: ev.clientX, y: ev.clientY, sy: window.scrollY };
+      return;
+    }
     if (b.dataset.view) return go(b.dataset.view);
     if (b.dataset.who && b.dataset.who !== data.tab) {
       data.tab = b.dataset.who; running = null; $('#toast').hidden = true; stopRest(); closeSheet(); viewSession = null; chart = { move: '', metric: '', table: false }; save(); render(); window.scrollTo(0, 0);
@@ -583,6 +618,19 @@
     if (ev.target.id === 'pick') { chart.move = ev.target.value; chart.metric = ''; render(); }
     if (ev.target.id === 'restore' && ev.target.files[0]) { readRestore(ev.target.files[0]); ev.target.value = ''; }
   });
+
+  /* Another tab or window saved. Take its data, so this one does not write over it. */
+  window.addEventListener('storage', (ev) => {
+    if (ev.key !== HG.KEY && ev.key !== null) return;
+    const tab = data.tab, before = JSON.stringify(data.people);
+    data = load(); data.tab = tab;
+    if (JSON.stringify(data.people) === before) return;
+    undoStack.him = []; undoStack.her = []; running = null; closeSheet();
+    if (viewSession && !me().sessions.some((s) => s.id === viewSession)) viewSession = null;
+    render();
+  });
+  /* The app can stay open for days: "today" must follow the clock. */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && shownDate !== HG.localDate(new Date())) render(); });
 
   render();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

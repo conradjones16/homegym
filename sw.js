@@ -1,6 +1,6 @@
 /* Offline: keep every file of the app. Change VERSION when a file changes. */
 'use strict';
-const VERSION = 'home-workout-v2';
+const VERSION = 'home-workout-v3';
 const FILES = ['./', 'index.html', 'app.css', 'moves.js', 'core.js', 'figures.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
