@@ -191,17 +191,16 @@
 
   /* Moves with an illustration, with its width and height. sw.js keeps the same list for offline use. */
   const IMAGES = {
-    bird_dog: [900, 233], bridge: [900, 178], bridge_one: [900, 268], cross_row: [900, 381],
-    crunch: [900, 185], curl: [900, 381], db_calf: [900, 563], db_curl: [900, 563],
-    db_goblet: [900, 563], db_lunge: [900, 480], db_ohp: [900, 563],
-    db_press: [900, 267], db_rdl: [900, 563], db_rev_fly: [900, 563], db_row: [900, 556],
-    db_stepup: [900, 563], dead_bug: [900, 224], easy_squats: [900, 360], fly: [900, 563],
-    fly_incline: [900, 563], high_kneel_row: [900, 425], kneel_row: [900, 411], leg_curl: [900, 376],
-    oh_press: [900, 455], press_seated: [900, 410], press_wide: [900, 410], pull_crunch: [900, 368],
-    pulldown: [900, 368], pullover: [900, 368], punch: [900, 563],
-    pushup_floor: [900, 375], rev_fly: [900, 517], side_leg: [900, 152], side_step: [900, 548],
-    sit_stand: [900, 563], squat: [900, 362], squat_one: [900, 355], step_cardio: [900, 563],
-    walk: [900, 563],
+    bird_dog: [900, 233], bridge: [900, 178], bridge_one: [900, 267], cross_row: [900, 381],
+    crunch: [900, 186], curl: [900, 382], db_calf: [900, 563], db_curl: [900, 563],
+    db_goblet: [900, 563], db_lunge: [900, 480], db_ohp: [900, 563], db_press: [900, 266],
+    db_rdl: [900, 563], db_rev_fly: [900, 563], db_row: [900, 553], db_stepup: [900, 563],
+    dead_bug: [900, 225], easy_squats: [900, 360], fly: [900, 563], fly_incline: [900, 563],
+    high_kneel_row: [900, 425], kneel_row: [900, 410], leg_curl: [900, 376], oh_press: [900, 455],
+    press_seated: [900, 411], press_wide: [900, 412], pull_crunch: [900, 367], pulldown: [900, 367],
+    pullover: [900, 367], punch: [900, 563], pushup_floor: [900, 373], rev_fly: [900, 516],
+    side_leg: [900, 153], side_step: [900, 547], sit_stand: [900, 563], squat: [900, 361],
+    squat_one: [900, 354], step_cardio: [900, 563], walk: [900, 563],
   };
 
   /* The two pictures of a move. Words and labels are plain HTML so they stay readable when small.
